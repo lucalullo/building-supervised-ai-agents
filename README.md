@@ -6,7 +6,7 @@ A progressive educational research project exploring **Independent Supervision w
 
 [Kaggle notebook](https://www.kaggle.com/code/lucalullo/building-supervised-ai-agents) · [Technical report](project-report.pdf)
 
-[![Project roadmap and proposed architecture](project-infographic.png)](project-infographic.png)
+[![Project architecture and saved benchmark results](project-infographic.png)](project-infographic.png)
 
 ## Overview
 
@@ -14,36 +14,36 @@ An agent may complete its planned operations without meeting the original goal. 
 
 The study starts with small, inspectable Python experiments rather than a general agent framework. ISAR is a proposed architecture; its overall reliability, efficiency and novelty remain to be established.
 
-## Current capabilities
+## Capabilities
 
-- Deterministic verification of two-integer addition and comparison with test expectations.
-- Local Qwen3-4B review of results and expected judgments.
-- Structured task memory, verification invalidation and simulated authorized goal tracking.
-- Rule-based diagnosis, targeted arithmetic recovery, bounded attempts and safe waiting for missing or invalid data.
+- Deterministic verification of supported integer operations and separate review of test expectations.
+- Local Qwen3-4B reviewers, structured task memory and verification snapshots.
+- Simulated authorized goal tracking, diagnosis-driven recovery and bounded re-verification.
+- Adaptive review based on uncertainty, insufficient evidence, risk, predefined audits and multiple evidence sources.
+- Comparative evaluation of five supervision policies on synthetic cases.
 
-These capabilities are demonstrated in V1-V3 through controlled examples, not a general-purpose agent.
+These capabilities are demonstrated in controlled notebook examples, not a general-purpose production agent.
 
 ## Architecture
 
-The following diagram summarizes the five-version design. The evidence reported below is limited to the controlled notebook examples.
+V5 integrates the mechanisms developed in the preceding notebooks. It starts with a simulated task result rather than executing external tools.
 
 ```text
-Approved objective / constraints / task memory
-    → worker proposes an action
-    → mandatory permission, contract and precondition checks
-    → authorized execution / observed result
-    → direct checks and semantic review when needed
-    → supported: continue or verify final goal
-      contradicted: diagnose, recover and reverify
-      uncertain: seek evidence, escalate, defer or stop
-    → update state while preserving prior evidence and decisions
+Authorized objective / constraints / evidence / initial result
+    → validate inputs and result format
+    → verify with the selected policy
+    → supported: complete
+      contradicted: diagnose, recover and reverify (bounded)
+      missing / invalid data or insufficient evidence: wait
+      unresolved judgment: request review
+    → retain state, verification snapshot and judgment history
 ```
 
-Agreement is not proof of truth. Formal permissions and mandatory checks remain independent of adaptive review.
+ISAR prefers deterministic verification when sufficient. Otherwise it uses one or more prompts to the same local language model. Separate evidence sources can be reviewed individually and, under defined conditions, jointly. Agreement is not proof of truth; authorization and risk are simulated.
 
 ## Version guide
 
-The sequence is organized by version. Each version has its own technical report and infographic. The documentation of V4 and V5 focuses on the architecture and evaluation methodology, without reporting measured results.
+The sequence is organized by version. Each version has its own technical report and infographic. All five notebooks are included with their original saved outputs.
 
 | Version | Focus | Notebook | Report | Infographic |
 | --- | --- | --- | --- | --- |
@@ -51,29 +51,43 @@ The sequence is organized by version. Each version has its own technical report 
 | V02 | **Task memory and goal tracking** - Keep the approved goal and verification context distinct from mutable task state. | [Notebook](v2-task-memory-and-goal-tracking/building-supervised-ai-agents.ipynb) | [PDF](v2-task-memory-and-goal-tracking/version-report.pdf) | [PNG](v2-task-memory-and-goal-tracking/version-infographic.png) |
 | V03 | **Diagnosis and autonomous recovery** - Identify the problem before choosing a bounded, appropriate recovery action. | [Notebook](v3-diagnosis-and-autonomous-recovery/building-supervised-ai-agents.ipynb) | [PDF](v3-diagnosis-and-autonomous-recovery/version-report.pdf) | [PNG](v3-diagnosis-and-autonomous-recovery/version-infographic.png) |
 | V04 | **Adaptive supervision** - Escalate semantic review when evidence, risk or disagreement warrants it. | [Notebook](v4-adaptive-supervision/building-supervised-ai-agents.ipynb) | [PDF](v4-adaptive-supervision/version-report.pdf) | [PNG](v4-adaptive-supervision/version-infographic.png) |
-| V05 | **Final agent and benchmark** - Integrate the components and measure the incremental value of supervised recovery. | [Notebook](v5-final-agent-and-benchmark/building-supervised-ai-agents.ipynb) | [PDF](v5-final-agent-and-benchmark/version-report.pdf) | [PNG](v5-final-agent-and-benchmark/version-infographic.png) |
+| V05 | **Final agent and benchmark** - Integrate the components and compare five supervision policies. | [Notebook](v5-final-agent-and-benchmark/building-supervised-ai-agents.ipynb) | [PDF](v5-final-agent-and-benchmark/version-report.pdf) | [PNG](v5-final-agent-and-benchmark/version-infographic.png) |
 
 ## Observed results
 
-- **V1:** The four reference cases match their expected deterministic judgments. A deliberately incorrect expected judgment is detected in the modified test set. Qwen3-4B produces brief free-text analyses with some imprecise wording.
-- **V2:** A result-only validity check misses a change of inputs. Comparing the result, numbers, objective and constraints detects the demonstrated changes; authorization is simulated.
+- **V1:** Four reference cases match their expected deterministic judgments. A deliberately incorrect expected judgment is detected in the modified test set. Qwen3-4B produces free-text analyses with some imprecise wording.
+- **V2:** A result-only validity check misses changed inputs. Comparing the result, numbers, objective and constraints detects the demonstrated changes; authorization is simulated.
 - **V3:** The recovery example corrects a stored sum from 25 to 20, rechecks modified input, restores a simulated authorized objective and waits for missing or invalid data.
+- **V4:** In the saved multiplication example, one reviewer incorrectly approves 90 for 12 × 8 in 55.08 s. High-risk review returns UNCERTAIN in 120.24 s; extending the deterministic verifier correctly rejects 90. Semantic examples distinguish supported, contradicted and insufficient-evidence results.
+- **V5:** Five policies receive the same simulated initial results, evidence and constraints. Reference answers are defined separately and are not provided to the agent or reviewers. Success includes correct final approval and appropriate abstention.
 
-The deterministic cells reproduced their saved outputs during a review; the LLM was not rerun. The examples do not establish reliability on unfamiliar tasks or a general advantage over other supervision methods.
+### V5 comparative evaluation
+
+| Policy | Original (12 cases) | Multi-source (6 cases) | False approvals (total) | Tokens (total) |
+| --- | ---: | ---: | ---: | ---: |
+| Baseline | 4/12 | 2/6 | 12 | 0 |
+| Deterministic | 8/12 | 3/6 | 0 | 0 |
+| Single Verifier | 11/12 | 5/6 | 2 | 4,688 |
+| Static Consensus | 10/12 | 5/6 | 1 | 12,407 |
+| ISAR | 11/12 | 6/6 | 1 | 7,092 |
+
+ISAR achieved 17/18 successful outcomes (94.4%) across the two sets, with one false approval in the original benchmark. It used approximately 43% fewer tokens than Static Consensus, but more than Single Verifier. In the original benchmark, ISAR and Single Verifier both achieved 11/12. The multi-source evaluation includes agreeing, conflicting, complementary and incomplete evidence.
+
+The results are from saved notebook outputs, not an independent rerun. Both synthetic datasets contributed to architecture development and do not constitute independent validation. The results are exploratory and do not establish general reliability, efficiency or scientific novelty.
 
 ## Getting started
 
 ### Requirements
 
-Python 3 and Jupyter. V1-V3 use PyTorch, Transformers and Hugging Face Hub to load Qwen/Qwen3-4B. Model loading requires an appropriate runtime and access to the model weights if they are not cached. Dependency requirements may change as the project develops.
+Python 3 and Jupyter. The notebooks use PyTorch, Transformers and Hugging Face Hub to load Qwen/Qwen3-4B; V5 also uses pandas. Model loading requires an appropriate runtime and access to the model weights if they are not cached. Dependency requirements may change as the project develops.
 
 ```bash
-pip install jupyter torch transformers huggingface_hub
+pip install jupyter torch transformers huggingface_hub pandas
 ```
 
 ### Data and execution
 
-The current notebooks use small synthetic arithmetic cases defined in the notebook rather than an external dataset. For local study, start Jupyter in the project directory:
+The current notebooks use small synthetic arithmetic and textual cases defined in the notebook rather than an external dataset. For local study, start Jupyter in the project directory:
 
 ```bash
 jupyter notebook
@@ -117,14 +131,15 @@ Each version folder uses the same notebook filename and contains its dedicated t
 
 ## Limitations
 
-- Arithmetic examples are small and deterministic; their results do not establish reliability on unfamiliar or adversarial tasks.
-- Reviewer contexts may be isolated while errors remain correlated. Consensus and confidence do not guarantee correctness.
-- The prototype does not implement full semantic constraint enforcement, production authorization, persistent memory or general tool recovery.
-- General multi-reviewer reliability, adaptive supervision effectiveness and comparative benchmark performance require experimental validation.
+- Synthetic arithmetic and constrained text tasks are not representative of general agent behavior.
+- Reviewers share the same model with different prompts, so their errors may be correlated. Consensus and confidence do not guarantee correctness.
+- The prototype does not implement production authorization, persistent memory, external tool execution or general side-effect-safe recovery.
+- Both evaluation sets influenced the architecture. Larger independent benchmarks, real tasks, repeated trials and matched budgets are needed.
+- Hardware, runtime and model behavior affect execution time and resource use. No universal speed or reliability advantage is established.
 
 ## Project status
 
-The five-version roadmap moves from verification and task-state integrity to targeted recovery, adaptive review and comparative benchmarking. Evidence reported here is limited to the controlled V1-V3 examples. The V4-V5 reports document the architecture and evaluation methodology; they do not report measured outcomes. The benchmark protocol compares initial and final correctness, errors corrected, regressions, abstention, resource use and cost against appropriate baselines.
+The five-version educational series is complete, with original notebooks, technical reports and infographics. ISAR remains an experimental research prototype; broader evaluation is future work.
 
 ## Related projects
 
