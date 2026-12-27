@@ -1,0 +1,14 @@
+# Jupyter and Python
+.ipynb_checkpoints/
+__pycache__/
+*.py[cod]
+
+# Local environments and editor files
+.venv/
+venv/
+.env
+.DS_Store
+Thumbs.db
+
+# Private development notes
+/Relazione/
