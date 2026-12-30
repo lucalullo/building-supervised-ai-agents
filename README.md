@@ -131,6 +131,7 @@ Each version folder uses the same notebook filename and contains its dedicated t
 
 ## Limitations
 
+- In V5, `review_result` matches the end of the reply and can read `NOT SUPPORTED` as `SUPPORTED`. The state check also uses Python equality, which can miss changes between `True`, `1` and `1.0`. These examples illustrate possible failure modes outside the saved benchmark results.
 - Synthetic arithmetic and constrained text tasks are not representative of general agent behavior.
 - Reviewers share the same model with different prompts, so their errors may be correlated. Consensus and confidence do not guarantee correctness.
 - The prototype does not implement production authorization, persistent memory, external tool execution or general side-effect-safe recovery.
